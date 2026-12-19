@@ -140,33 +140,52 @@ def filter_books():
                 "стр."
             )
 
-def save_books(): #в csv
-    with open("books.csv", "w", newline="", encoding="utf-8") as file:
+def save_books():
+    try:
+        with open("books.csv", "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.DictWriter(
+                file,
+                fieldnames=["author", "title", "year", "pages"]
+            )
 
-        writer = csv.DictWriter(file,fieldnames=["author", "title", "year", "pages"])
+            writer.writeheader()
+            writer.writerows(books)
 
-        writer.writeheader() #столбцы
+        print("Данные сохранены в файл books.csv")
 
-        writer.writerows(books) #все книги
-    print("Данные сохранены в файл books.csv")
+    except OSError:
+        print("Ошибка! Не удалось сохранить файл.")
 
 def load_books(): #из csv
     try:
         with open("books.csv", "r", newline="", encoding="utf-8") as file:
-
             reader = csv.DictReader(file)
 
-            books.clear()
-
+            loaded_books = []
             for row in reader:
-                row["year"] = int(row["year"])
-                row["pages"] = int(row["pages"])
+                year = int(row["year"])
+                pages = int(row["pages"])
 
-                books.append(row)
-        print("Данные загружены")
+                if year <= 0 or pages <= 0:
+                    raise ValueError
+
+                book = {
+                    "author": row["author"],
+                    "title": row["title"],
+                    "year": year,
+                    "pages": pages
+                }
+                loaded_books.append(book)
+
+            books.clear()
+            books.extend(loaded_books)
+
+        print("Данные успешно загружены")
 
     except FileNotFoundError:
         print("Файл books.csv не найден")
+    except (ValueError, KeyError, TypeError):
+        print("Ошибка! Файл содержит некорректные данные.")
 
 def show_books():
     print("Список всех книг")
