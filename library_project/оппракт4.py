@@ -8,17 +8,31 @@ def add_book():
     author = input("Введите автора: ").strip()
     title = input("Введите название книги: ").strip()
 
-    try:
-        year = int(input("Введите год издания: "))
-        pages = int(input("Введите количество страниц: "))
+    while True:
+        try:
+            year = int(input("Введите год издания: "))
 
-        if year <= 0 or pages <= 0:
-            print("Год и количество страниц должны быть положительными числами.")
-            return
+            if year <= 0:
+                print("Год должен быть положительным числом.")
+                continue
 
-    except ValueError:
-        print("Ошибка! Нужно ввести целое число.")
-        return
+            break
+
+        except ValueError:
+            print("Ошибка! Введите целое число.")
+
+    while True:
+        try:
+            pages = int(input("Введите количество страниц: "))
+
+            if pages <= 0:
+                print("Количество страниц должно быть положительным.")
+                continue
+
+            break
+
+        except ValueError:
+            print("Ошибка! Введите целое число.")
 
     book = {
         "author": author,
@@ -26,6 +40,7 @@ def add_book():
         "year": year,
         "pages": pages
     }
+
     books.append(book)
     print("Книга добавлена")
 
@@ -94,50 +109,44 @@ def filter_books():
     print("1. По году издания")
     print("2. По количеству страниц")
 
-    choice = input("Выберите параметр фильтрации: ")
+    while True:
+        choice = input("Выберите параметр фильтрации: ")
 
-    try:
-        if choice == "1":
-            year = int(input("Введите год: "))
+        if choice in ("1", "2"):
+            break
 
-            result = []
+        print("Ошибка! Выберите 1 или 2.")
 
-            for book in books:
-                if book["year"] == year:
-                    result.append(book)
+    while True:
+        try:
+            if choice == "1":
+                value = int(input("Введите год: "))
+            else:
+                value = int(input("Введите минимальное количество страниц: "))
 
-        elif choice == "2":
-            pages = int(input("Введите минимальное количество страниц: "))
+            if value <= 0:
+                print("Введите положительное число.")
+                continue
 
-            result = []
+            break
 
-            for book in books:
-                if book["pages"] >= pages: #чтоб точно не меньше указанного
-                    result.append(book)
+        except ValueError:
+            print("Ошибка! Нужно ввести целое число.")
 
-        else:
-            print("Другого варианта нет")
-            return
+    if choice == "1":
+        result = [book for book in books if book["year"] == value]
+    else:
+        result = [book for book in books if book["pages"] >= value]
 
-    except ValueError:
-        print("Ошибка! Нужно ввести целое число.")
-        return
-
-    if len(result) == 0:
+    if not result:
         print("Подходящих книг не найдено")
     else:
         print("Результаты фильтрации:")
 
         for book in result:
             print(
-                book["author"],
-                "-",
-                book["title"],
-                "-",
-                book["year"],
-                "-",
-                book["pages"],
-                "стр."
+                book["author"], "-", book["title"], "-",
+                book["year"], "-", book["pages"], "стр."
             )
 
 def save_books():
