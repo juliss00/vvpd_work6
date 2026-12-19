@@ -5,10 +5,20 @@ books = []
 def add_book():
     print("Добавление новой книги")
 
-    author = input("Введите автора: ")
-    title = input("Введите название книги: ")
-    year = int(input("Введите год издания: "))
-    pages = int(input("Введите количество страниц: "))
+    author = input("Введите автора: ").strip()
+    title = input("Введите название книги: ").strip()
+
+    try:
+        year = int(input("Введите год издания: "))
+        pages = int(input("Введите количество страниц: "))
+
+        if year <= 0 or pages <= 0:
+            print("Год и количество страниц должны быть положительными числами.")
+            return
+
+    except ValueError:
+        print("Ошибка! Нужно ввести целое число.")
+        return
 
     book = {
         "author": author,
@@ -86,31 +96,35 @@ def filter_books():
 
     choice = input("Выберите параметр фильтрации: ")
 
-    if choice == "1":
-        year = int(input("Введите год: "))
+    try:
+        if choice == "1":
+            year = int(input("Введите год: "))
 
-        result = []
+            result = []
 
-        for book in books:
-            if book["year"] == year:
-                result.append(book)
+            for book in books:
+                if book["year"] == year:
+                    result.append(book)
 
-    elif choice == "2":
-        pages = int(input("Введите минимальное количество страниц: "))
+        elif choice == "2":
+            pages = int(input("Введите минимальное количество страниц: "))
 
-        result = []
+            result = []
 
-        for book in books:
-            if book["pages"] >= pages: #чтоб точно не меньше указанного
-                result.append(book)
+            for book in books:
+                if book["pages"] >= pages: #чтоб точно не меньше указанного
+                    result.append(book)
 
-    else:
-        print("Другого варианта нет")
+        else:
+            print("Другого варианта нет")
+            return
+
+    except ValueError:
+        print("Ошибка! Нужно ввести целое число.")
         return
 
     if len(result) == 0:
         print("Подходящих книг не найдено")
-
     else:
         print("Результаты фильтрации:")
 
@@ -157,7 +171,7 @@ def load_books(): #из csv
 def show_books():
     print("Список всех книг")
 
-    if len(books) == 0:
+    if not books:
         print("Список книг пуст!")
         return
 
@@ -213,4 +227,5 @@ def main():
         else:
             print("Такого действия не существует:(")
 
-main()
+if __name__ == "__main__":
+    main()
