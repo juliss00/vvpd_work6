@@ -21,22 +21,26 @@ def add_book():
 
 def delete_book():
     print("Удаление книги")
-
-    if len(books) == 0:
+    if not books:
         print("Список книг пуст")
         return
 
-    for i in range(len(books)):
-        print(i + 1, books[i]["title"])
+    for i, book in enumerate(books, start=1):
+        print(i, book["title"])
 
     try:
         number = int(input("Введите номер книги для удаления: "))
+
+        if 1 <= number <= len(books):
+            deleted_book = books.pop(number - 1)
+            print(f"Книга «{deleted_book['title']}» удалена")
+        else:
+            print("Книги с таким номером нет")
+
     except ValueError:
         print("Нужно ввести число")
-        return
     except EOFError:
         print("Ввод прерван")
-        return
 
 def search_book():
     print("Поиск книги")
